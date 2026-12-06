@@ -1,0 +1,162 @@
+# Cada té activo de esta lista genera una página: <url>/<id>/
+# Después de editar:  python3 build.py
+#
+#   id            parte final de la dirección. Va grabada en el NFC: no la cambies después
+#   nombre        como quieras que salga en la carta
+#   categoria     una de las de abajo
+#   temperatura   del agua, en °C
+#   minutos       3        un solo tiempo: suena la alarma a los 3 min
+#                 [3, 5]   mínimo y máximo: aviso suave a los 3 min, alarma a los 5
+#   infusiones    en lugar de "minutos", si las mismas hojas se usan varias veces.
+#                 Un tiempo por infusión: [3, 4], o con rangos: [[2, 3], 4]
+#
+# Opcionales:
+#   activo: false      ya no lo tengo: se queda aquí como registro, pero no sale en la web
+#   ecologico: true
+#   color              tono propio de este té. Si no se pone, usa el de su categoría
+#   descripcion, ingredientes
+
+url: https://enheragu.github.io/tea_tag   # dirección pública (build.py muestra qué grabar en cada NFC)
+
+# Secciones de la carta, en este orden. El color es el de la infusión ya hecha.
+categorias:
+  negro:   {nombre: Té negro,  color: "#8a3b14"}
+  azul:    {nombre: Té azul (oolong), color: "#d9962b"}
+  verde:   {nombre: Té verde,  color: "#9aa836"}
+  blanco:  {nombre: Té blanco, color: "#e3cb7c"}
+  rojo:    {nombre: Té rojo (pu-erh), color: "#7d1f24"}
+  rooibos: {nombre: Rooibos,   color: "#c23a1c"}
+  infusion: {nombre: Infusiones, color: "#bd6b6f"}
+
+tes:
+  - id: milky-oolong
+    nombre: Milky Oolong
+    categoria: azul
+    temperatura: 80
+    infusiones: [3, 4]
+    descripcion: Aroma tierno y dulce, con una nota de leche cremosa.
+
+  - id: negro-melocoton-albaricoque
+    nombre: Melocotón y albaricoque
+    categoria: negro
+    ecologico: true
+    color: "#a85a24"
+    temperatura: 95
+    minutos: [3, 5]
+    ingredientes: Té negro Assam y del sur de la India, caléndula, melocotón, albaricoque y aroma natural.
+
+  - id: rooibos-sol-de-verano
+    nombre: Sol de verano
+    categoria: rooibos
+    ecologico: true
+    temperatura: 95
+    minutos: [7, 10]
+    ingredientes: Rooibos, cáscaras de naranja, pétalos de rosa, caléndula y aciano, trozos de mango y aroma natural.
+
+  - id: rooibos-verde-frutos-del-bosque
+    nombre: Rooibos verde frutos del bosque
+    categoria: rooibos
+    ecologico: true
+    color: "#dc7040"
+    temperatura: 95
+    minutos: [5, 7]
+    ingredientes: Rooibos verde, grosella roja, frambuesa, arándanos, bayas de saúco, fresa, mora y aroma natural.
+
+  - id: pan-de-especias
+    nombre: Pan de especias
+    categoria: negro
+    temperatura: 95
+    minutos: [3, 5]
+    ingredientes: >-
+      Té negro de Ceilán, del sur de la India y de China, canela, té verde Sencha,
+      anís estrellado, cacao, naranja, clavo, cilantro, comino, hinojo,
+      nuez moscada, cardamomo y vainilla.
+
+  - id: blanco-navidad
+    nombre: Navidad
+    categoria: blanco
+    ecologico: true
+    temperatura: 75
+    minutos: [3, 5]
+    ingredientes: >-
+      Té blanco Pai Mu Tan, té verde Chunmee, manzana, piel de naranja, canela,
+      jengibre, clavo, nuez y cardamomo.
+
+  - id: verde-japon-fukujyu
+    nombre: Japón Fukujyu
+    categoria: verde
+    temperatura: 70
+    minutos: [2, 3]
+    descripcion: Cultivado en las laderas del monte Fuji. Ligeramente picante, de un verde oliva brillante.
+
+  - id: negro-chai
+    nombre: Chai
+    categoria: negro
+    color: "#6b2c12"
+    temperatura: 95
+    minutos: [4, 5]
+    ingredientes: Té negro con pimienta, canela, jengibre y clavo.
+
+  - id: verde-jazmin
+    nombre: Jazmín
+    categoria: verde
+    color: "#b5b752"
+    temperatura: 70
+    minutos: [2, 3]
+    ingredientes: Té verde con flores de jazmín.
+
+  - id: blanco-granada-romantica
+    nombre: Granada romántica
+    categoria: blanco
+    color: "#e6b98a"
+    temperatura: 75
+    minutos: [3, 5]
+    ingredientes: Té blanco Mao Feng, manzana, hibisco, granada liofilizada, pétalos de rosa y aroma natural.
+
+  - id: rojo-moruno
+    nombre: Moruno
+    categoria: rojo
+    temperatura: 90
+    minutos: [4, 5]
+    ingredientes: Té rojo pu-erh y hierbabuena.
+
+  - id: rooibos-verde-arandanos-menta
+    nombre: Rooibos verde arándanos y menta
+    categoria: rooibos
+    ecologico: true
+    color: "#d98a52"
+    temperatura: 95
+    minutos: [5, 7]
+    ingredientes: Rooibos verde, piel de naranja, menta, espirulina y arándanos.
+
+  - id: rooibos-frutal-intenso
+    nombre: Frutal intenso
+    categoria: rooibos
+    color: "#a52a20"
+    temperatura: 95   # la etiqueta no la indica: la misma que los demás rooibos
+    minutos: [5, 8]
+
+  - id: rooibos-vainilla
+    nombre: Rooibos con vainilla
+    categoria: rooibos
+    color: "#cf5628"
+    temperatura: 95   # la etiqueta no la indica: la misma que los demás rooibos
+    minutos: [5, 8]
+
+  - id: sueno-de-monte
+    nombre: Sueño de monte
+    categoria: infusion
+    ecologico: true
+    temperatura: 100
+    minutos: [10, 12]
+    ingredientes: >-
+      Hojas de melisa, trozos de manzana, pétalos de tilo, bayas de saúco, tomillo,
+      hojas de salvia, equinácea, alquimila y pétalos de aciano.
+
+  - id: turco-de-manzana
+    nombre: Té turco de manzana
+    categoria: infusion
+    color: "#d08a6a"
+    temperatura: 100
+    minutos: [8, 10]
+    ingredientes: Manzana deshidratada.

@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{{ tea.nombre }}</title>
+<style>
+{% include "base.css" %}
+main {
+  min-height: 100svh; max-width: 30rem; margin: 0 auto;
+  padding: max(.5rem, env(safe-area-inset-top)) 1.25rem max(1.25rem, env(safe-area-inset-bottom));
+  display: flex; flex-direction: column; gap: 1.25rem;
+}
+.back { display: inline-flex; align-items: center; gap: .4rem; min-height: 2.75rem; padding-right: 1rem; color: var(--soft); font-size: 1rem; font-weight: 600; text-decoration: none; }
+.back span { font-size: 1.6rem; line-height: 1; margin-top: -.2rem; }
+.kind { color: var(--soft); margin-top: .3rem; }
+.dial { position: relative; align-self: center; margin: auto 0; width: min(78vw, 43svh, 21.5rem); aspect-ratio: 1; }
+.dial svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+.dial circle { fill: none; stroke-width: 7; stroke: var(--line); }
+.dial .window { stroke: var(--ready); opacity: .35; }
+.dial .steeping { stroke: var(--ink); }
+.dial .ready { stroke: var(--ready); }
+.dial.over .steeping, .dial.over .ready { stroke: var(--over); }
+.cup {
+  position: absolute; inset: 6%; border-radius: 50%;
+  background: var(--liquor, var(--water)); color: var(--on-liquor, #17292c);
+  border: 10px solid var(--cup);
+  display: grid; place-content: center; text-align: center;
+}
+.time { --size: clamp(2.5rem, min(18vw, 10svh), 5rem); font-size: var(--size); line-height: 1; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: -.03em; }
+.idle .time { font-size: calc(var(--size) * .8); } /* cabe "10–12 min" */
+.time small { font-size: .36em; letter-spacing: 0; margin-left: .25em; }
+.under { font-size: 1.0625rem; font-weight: 600; margin-top: .4rem; }
+.options { display: flex; gap: .5rem; border: 0; padding: 0; min-width: 0; }
+.options label { flex: 1; position: relative; }
+.options input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.options span { display: grid; place-items: center; min-height: 2.9rem; border: 1.5px solid var(--line); border-radius: .9rem; font-weight: 600; white-space: nowrap; }
+.options input:checked + span { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+.options input:focus-visible + span { outline: 3px solid var(--ink); outline-offset: 3px; }
+button {
+  font: inherit; font-size: 1.1875rem; font-weight: 700; width: 100%; min-height: 3.6rem; cursor: pointer;
+  border: 1.5px solid var(--ink); border-radius: 1.1rem; background: var(--ink); color: var(--page);
+  touch-action: manipulation;
+}
+button.quiet { background: none; color: var(--ink); }
+.note { min-height: 3em; color: var(--soft); font-size: .9375rem; text-align: center; text-wrap: balance; }
+.log { color: var(--soft); font-size: .75rem; white-space: pre-wrap; }
+.about { border-top: 1px solid var(--line); padding-top: 1rem; display: grid; gap: .5rem; }
+.about .ingredients { color: var(--soft); font-size: .9375rem; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <a class="back" id="back" href="../"><span aria-hidden="true">‹</span> Carta de tés</a>
+    <h1>{{ tea.nombre }}</h1>
+    <p class="kind">{{ tea.tipo }}</p>
+  </header>
+
+  <div class="dial idle" id="dial">
+    <svg viewBox="0 0 200 200" aria-hidden="true">
+      <circle class="track" cx="100" cy="100" r="96" pathLength="1"/>
+      <circle class="window" cx="100" cy="100" r="96" pathLength="1"/>
+      <circle class="steeping" cx="100" cy="100" r="96" pathLength="1"/>
+      <circle class="ready" cx="100" cy="100" r="96" pathLength="1"/>
+    </svg>
+    <div class="cup" id="cup">
+      <p class="time" id="time" role="timer"></p>
+      <p class="under" id="under"></p>
+    </div>
+  </div>
+
+  {% if tea.tiempos|length > 1 %}
+  <fieldset class="options" id="options" aria-label="Infusión">
+  {% for t in tea.tiempos %}
+    <label><input type="radio" name="t" value="{{ loop.index0 }}"{{ " checked" if loop.first }}><span>{{ loop.index }}ª · {{ t.text }} min</span></label>
+  {% endfor %}
+  </fieldset>
+  {% endif %}
+
+  <div>
+    <button id="button" type="button">Empezar</button>
+  </div>
+  <p class="note" id="note" role="status"></p>
+
+  {% if tea.descripcion or tea.ingredientes %}
+  <section class="about">
+    {% if tea.descripcion %}<p>{{ tea.descripcion }}</p>{% endif %}
+
+    {% if tea.ingredientes %}<p class="ingredients">{{ tea.ingredientes }}</p>{% endif %}
+
+  </section>
+  {% endif %}
+  <pre class="log" id="log" hidden></pre>
+</main>
+<script>
+const TEA = {{ {"name": tea.nombre, "color": tea.color, "temperature": tea.temperatura, "steeps": tea.tiempos}|tojson }};
+{% include "timer.js" %}
+</script>
+</body>
+</html>
