@@ -3,7 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>{{ tea.nombre }}</title>
+{% set title, description = tea.nombre, tea.resumen %}
+{% set root, path = "../", tea.id ~ "/" %}
+{% include "head.html" %}
 <style>
 {% include "base.css" %}
 main {
@@ -94,7 +96,7 @@ button.quiet { background: none; color: var(--ink); }
   <pre class="log" id="log" hidden></pre>
 </main>
 <script>
-const TEA = {{ {"name": tea.nombre, "color": tea.color, "temperature": tea.temperatura, "steeps": tea.tiempos}|tojson }};
+const TEA = {{ {"name": tea.nombre, "color": tea.color, "water": tea.agua, "remove": "Retira la bolsita." if tea.bolsita else "Retira las hojas.", "steeps": tea.tiempos}|tojson }};
 {% include "timer.js" %}
 </script>
 </body>

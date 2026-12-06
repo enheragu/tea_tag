@@ -3,44 +3,78 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Carta de tés</title>
+{% set title = "Carta de tés" %}
+{% set description = "Qué lleva cada té, a qué temperatura va el agua y un temporizador para la infusión." %}
+{% set root, path = "", "" %}
+{% include "head.html" %}
 <style>
 {% include "base.css" %}
 main { max-width: 34rem; margin: 0 auto; padding: max(2rem, env(safe-area-inset-top)) 1.25rem 2.5rem; }
 section { margin-top: 2rem; }
 h2 { font-size: 1.1875rem; line-height: 1.3; padding-bottom: .4rem; border-bottom: 4px solid var(--category); }
 ul { list-style: none; padding: 0; }
-li + li { border-top: 1px solid var(--line); }
+h2 { position: relative; z-index: 1; }
+ul { margin-top: -1px; } /* la primera línea queda tapada por la del título, también al filtrar */
+li { border-top: 1px solid var(--line); }
 li a { display: grid; grid-template-columns: auto 1fr auto; gap: .9rem; padding: .9rem 0; text-decoration: none; }
 .dot { width: 2.5rem; height: 2.5rem; border-radius: 50%; border: 4px solid var(--cup); box-shadow: 0 0 0 1px var(--line); }
 .name { font-weight: 600; line-height: 1.3; text-wrap: balance; }
 .contents { color: var(--soft); font-size: .875rem; line-height: 1.4; margin-top: .2rem; }
+.brand { font-weight: 600; }
 .eco { color: var(--ready); font-weight: 600; }
+nav { display: flex; gap: .5rem; margin-top: 1.1rem; }
+nav a { flex: 1; display: grid; place-items: center; min-height: 2.75rem; border: 1.5px solid var(--line); border-radius: .9rem; font-size: .9375rem; font-weight: 600; text-decoration: none; }
+nav a[aria-current] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
 .temp { color: var(--soft); font-size: .9375rem; white-space: nowrap; }
 </style>
 </head>
 <body>
 <main>
   <h1>Carta de tés</h1>
+  <nav aria-label="Filtrar">
+    <a href="#" aria-current="true">Todos</a>
+    <a href="#granel">A granel</a>
+    <a href="#bolsitas">Bolsitas</a>
+  </nav>
   {% for section in sections %}
   <section style="--category: {{ section.color }}">
     <h2>{{ section.nombre }}</h2>
     <ul>
     {% for tea in section.tes %}
-      <li><a href="{{ tea.id }}/">
+      <li data-format="{{ "#bolsitas" if tea.bolsita else "#granel" }}"><a href="{{ tea.id }}/">
         <span class="dot" style="background: {{ tea.color }}"></span>
         <div>
           <p class="name">{{ tea.nombre }}</p>
-          {% if tea.ecologico or tea.ingredientes or tea.descripcion %}
-          <p class="contents">{% if tea.ecologico %}<span class="eco">Ecológico.</span> {% endif %}{{ tea.ingredientes or tea.descripcion }}</p>
+          {% if tea.marca or tea.ecologico or tea.ingredientes or tea.descripcion %}
+          <p class="contents">{% if tea.marca %}<span class="brand">{{ tea.marca }}.</span> {% endif %}{% if tea.ecologico %}<span class="eco">Ecológico.</span> {% endif %}{{ tea.ingredientes or tea.descripcion }}</p>
           {% endif %}
         </div>
-        <span class="temp">{{ tea.temperatura }} °C</span>
+        <span class="temp">{{ tea.agua_corta }}</span>
       </a></li>
     {% endfor %}
     </ul>
   </section>
   {% endfor %}
 </main>
+<script>
+// El filtro va en la dirección (#bolsitas) para conservarlo al volver desde un té
+const links = [...document.querySelectorAll("nav a")];
+function applyFilter() {
+  const current = links.find((link) => link.hash && link.hash === location.hash) ?? links[0];
+  for (const link of links) link === current ? link.setAttribute("aria-current", "true") : link.removeAttribute("aria-current");
+  for (const item of document.querySelectorAll("li")) {
+    item.hidden = current.hash !== "" && item.dataset.format !== current.hash;
+  }
+  for (const section of document.querySelectorAll("section")) section.hidden = !section.querySelector("li:not([hidden])");
+  try { sessionStorage.setItem("carta", current.hash); } catch { /* modo privado */ } // para volver desde un té
+}
+links.forEach((link) => link.addEventListener("click", (event) => {
+  event.preventDefault(); // cambia la dirección sin llenar el historial ni mover la página
+  history.replaceState(null, "", link.hash || location.pathname + location.search);
+  applyFilter();
+}));
+addEventListener("hashchange", applyFilter);
+applyFilter();
+</script>
 </body>
 </html>

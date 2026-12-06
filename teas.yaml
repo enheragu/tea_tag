@@ -5,7 +5,7 @@
 #   id            parte final de la dirección. Va grabada en el NFC: no la cambies después
 #   nombre        como quieras que salga en la carta
 #   categoria     una de las de abajo
-#   temperatura   del agua, en °C
+#   temperatura   del agua, en °C. Por debajo de 30 sale como "Agua fría"
 #   minutos       3        un solo tiempo: suena la alarma a los 3 min
 #                 [3, 5]   mínimo y máximo: aviso suave a los 3 min, alarma a los 5
 #   infusiones    en lugar de "minutos", si las mismas hojas se usan varias veces.
@@ -13,13 +13,16 @@
 #
 # Opcionales:
 #   activo: false      ya no lo tengo: se queda aquí como registro, pero no sale en la web
+#   bolsita: true      para el filtro de la carta. Si no se pone, es a granel
+#   marca
 #   ecologico: true
 #   color              tono propio de este té. Si no se pone, usa el de su categoría
 #   descripcion, ingredientes
 
 url: https://enheragu.github.io/tea_tag   # dirección pública (build.py muestra qué grabar en cada NFC)
 
-# Secciones de la carta, en este orden. El color es el de la infusión ya hecha.
+# Secciones de la carta, en este orden. El color es el aproximado de la infusión ya hecha,
+# salvo en las infusiones sin té: ahí es un tono común para que se reconozca la sección.
 categorias:
   negro:   {nombre: Té negro,  color: "#8a3b14"}
   azul:    {nombre: Té azul (oolong), color: "#d9962b"}
@@ -130,19 +133,25 @@ tes:
     minutos: [5, 7]
     ingredientes: Rooibos verde, piel de naranja, menta, espirulina y arándanos.
 
-  - id: rooibos-frutal-intenso
+  - id: rooibos-frutal-intenso   # el bote pone "rooibos", pero según la caja no lleva
     nombre: Frutal intenso
-    categoria: rooibos
-    color: "#a52a20"
-    temperatura: 95   # la etiqueta no la indica: la misma que los demás rooibos
+    marca: Pompadour
+    categoria: infusion
+    color: "#a83250"
+    temperatura: 100
     minutos: [5, 8]
+    descripcion: De 2 a 3 cucharaditas por taza.
+    ingredientes: Hibisco, escaramujo, manzana, arándanos, aroma de frutos del bosque, frambuesa y hojas de estevia.
 
   - id: rooibos-vainilla
     nombre: Rooibos con vainilla
+    marca: Pompadour
     categoria: rooibos
     color: "#cf5628"
-    temperatura: 95   # la etiqueta no la indica: la misma que los demás rooibos
+    temperatura: 100
     minutos: [5, 8]
+    descripcion: De 2 a 3 cucharaditas por taza.
+    ingredientes: Rooibos, aroma de vainilla y pétalos de girasol.
 
   - id: sueno-de-monte
     nombre: Sueño de monte
@@ -161,3 +170,199 @@ tes:
     temperatura: 100
     minutos: [8, 10]
     ingredientes: Manzana deshidratada.
+
+  - id: rojo-pu-erh
+    nombre: Pu-erh
+    categoria: rojo
+    color: "#6a1a1c"
+    temperatura: 90
+    minutos: [4, 5]   # estimado: lo mismo que indica la etiqueta del Moruno, que es pu-erh con hierbabuena
+    ingredientes: Té rojo pu-erh.
+
+  # --- Latas, también a granel ---
+
+  - id: emb-negro-rosa
+    nombre: Té negro con rosa
+    marca: EmB Food
+    categoria: negro
+    color: "#93402c"
+    temperatura: 100
+    minutos: 2
+    descripcion: 2 cucharadas, con la taza tapada.
+    ingredientes: Té negro y rosa.
+
+  - id: emb-oolong-melocoton
+    nombre: Oolong con melocotón
+    marca: EmB Food
+    categoria: azul
+    color: "#dfa24a"
+    temperatura: 100
+    minutos: 2
+    descripcion: 2 cucharadas, con la taza tapada.
+    ingredientes: Té oolong y aroma de melocotón.
+
+  - id: emb-jazmin
+    nombre: Té de jazmín
+    marca: EmB Food
+    categoria: verde
+    color: "#bcb95e"
+    temperatura: 100
+    minutos: 2
+    descripcion: 2 cucharadas, con la taza tapada.
+    ingredientes: Té de jazmín.
+
+  # --- Bolsitas. "estimado" = no he encontrado el tiempo del fabricante: compruébalo en la caja ---
+
+  - id: pompadour-urban-chai
+    nombre: Urban Chai
+    marca: Pompadour
+    categoria: negro
+    bolsita: true
+    color: "#7a3a1c"
+    temperatura: 100
+    minutos: [3, 5]
+    ingredientes: Té, canela, achicoria, jengibre, cardamomo, vainilla, hojas de zarzamora, clavo, anís estrellado y pimienta negra.
+
+  - id: pompadour-frias-te-limon
+    nombre: Té frío con limón
+    marca: Pompadour
+    categoria: negro
+    bolsita: true
+    color: "#b5652a"
+    temperatura: 15
+    minutos: 5
+    descripcion: En jarra, 5 bolsitas por litro.
+    ingredientes: Té negro, hibisco, regaliz, estevia, aroma natural y corteza de limón.
+
+  - id: pompadour-verde-moruno
+    nombre: Verde moruno
+    marca: Pompadour
+    categoria: verde
+    bolsita: true
+    color: "#a9a43a"
+    temperatura: 100
+    minutos: [2, 3]
+    ingredientes: Té verde y hierbabuena.
+
+  - id: pompadour-frias-hierbabuena
+    nombre: Té verde frío con hierbabuena
+    marca: Pompadour
+    categoria: verde
+    bolsita: true
+    color: "#8fb04e"
+    temperatura: 15
+    minutos: 5
+    descripcion: En jarra, 5 bolsitas por litro.
+    ingredientes: Té verde, hierbabuena, regaliz, estevia y aroma natural de menta.
+
+  - id: yogi-matcha-energia
+    nombre: Matcha Energía
+    marca: Yogi Tea
+    categoria: verde
+    bolsita: true
+    ecologico: true
+    color: "#7f9a2e"
+    temperatura: 100
+    minutos: 5
+    ingredientes: Té verde, menta, regaliz, mate verde, hierbabuena, jengibre, limón, guaraná, anís, matcha, cardamomo, hinojo y cáscara de cacao.
+
+  - id: pompadour-hinojo
+    nombre: Hinojo
+    marca: Pompadour
+    categoria: infusion
+    bolsita: true
+    color: "#c7a0b4"
+    temperatura: 100
+    minutos: [5, 8]
+    ingredientes: Hinojo.
+
+  - id: pompadour-jengibre-mango
+    nombre: Jengibre con mango
+    marca: Pompadour
+    categoria: infusion
+    bolsita: true
+    color: "#dd9478"
+    temperatura: 100
+    minutos: [5, 8]
+    ingredientes: Jengibre, manzana, aroma de mango, estevia, achicoria, mango y galanga.
+
+  - id: pompadour-sport
+    nombre: "Sport, con magnesio"
+    marca: Pompadour
+    categoria: infusion
+    bolsita: true
+    color: "#d9a3a8"
+    temperatura: 15
+    minutos: 5
+    descripcion: En jarra, 5 bolsitas por litro.
+    ingredientes: Manzana, hibisco blanco, citrato de magnesio, achicoria, estevia y cáscara de limón.
+
+  - id: hornimans-valeriana
+    nombre: Valeriana con rooibos verde
+    marca: Hornimans
+    categoria: infusion
+    bolsita: true
+    color: "#9c6b8c"
+    temperatura: 100
+    minutos: 5
+    ingredientes: Valeriana, rooibos verde y manzana.
+
+  - id: hornimans-infu-relax
+    nombre: Infu Relax
+    marca: Hornimans
+    categoria: infusion
+    bolsita: true
+    color: "#a77fa8"
+    temperatura: 100
+    minutos: [3, 5]   # estimado
+    ingredientes: Flor de azahar, melisa y hierbaluisa.
+
+  - id: hornimans-infu-suenos
+    nombre: Infu Sueños
+    marca: Hornimans
+    categoria: infusion
+    bolsita: true
+    color: "#8a6a9c"
+    temperatura: 100
+    minutos: [3, 5]
+    ingredientes: Melisa, pasiflora y flor de lavanda.
+
+  - id: hornimans-lavanda-arandanos
+    nombre: Lavanda con arándanos
+    marca: Hornimans
+    categoria: infusion
+    bolsita: true
+    color: "#9a6fae"
+    temperatura: 100
+    minutos: [3, 5]   # estimado
+    ingredientes: Flores de lavanda y arándanos.
+
+  - id: hacendado-manzana-canela
+    nombre: Manzana y canela
+    marca: Hacendado
+    categoria: infusion
+    bolsita: true
+    color: "#c2605c"
+    temperatura: 100
+    minutos: [5, 8]   # estimado
+    ingredientes: Manzana, canela, achicoria, cáscara de naranja, hibisco y estevia.
+
+  - id: carrefour-menta
+    nombre: Menta
+    marca: Carrefour
+    categoria: infusion
+    bolsita: true
+    color: "#b28aa6"
+    temperatura: 100
+    minutos: [3, 5]   # estimado
+    ingredientes: Menta.
+
+  - id: westminster-jengibre
+    nombre: Jengibre
+    marca: Westminster
+    categoria: infusion
+    bolsita: true
+    color: "#d9a08a"
+    temperatura: 100
+    minutos: [5, 8]   # estimado
+    ingredientes: Jengibre.

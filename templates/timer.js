@@ -216,7 +216,7 @@ function showIdle() {
     note: "Al empezar suena un aviso corto. Si no lo oyes, sube el volumen.",
   });
   $("time").innerHTML = `${steep.text}<small>min</small>`;
-  $("under").textContent = `Agua a ${TEA.temperature} °C`;
+  $("under").textContent = TEA.water;
   document.title = TEA.name;
   paint(0);
 }
@@ -247,7 +247,7 @@ function tick() {
 
   if (now >= max) {
     if (state !== "over") {
-      show("over", { button: "Parar alarma", note: "Retira las hojas." });
+      show("over", { button: "Parar alarma", note: TEA.remove });
       navigator.vibrate?.(ALARM_VIBRATION);
     }
     $("time").textContent = "Listo";
@@ -299,6 +299,7 @@ $("button").addEventListener("click", () => {
   else if (state === "ready" || state === "over") finish();
   else reset();
 });
+try { $("back").href = "../" + (sessionStorage.getItem("carta") ?? ""); } catch { /* modo privado */ } // conserva el filtro
 $("back").addEventListener("click", (event) => {
   if (!running()) return;
   if (confirm("Si vuelves a la carta se cancela el temporizador. ¿Quieres salir?")) reset();

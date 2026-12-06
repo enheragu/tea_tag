@@ -31,17 +31,19 @@ A regular NFC tag does not usually work on a metal lid. Use an "on-metal" tag th
 ## Website
 
 The teas are listed in [`teas.yaml`](teas.yaml). When it changes on `main`, also if you edit it on GitHub, a GitHub Action
-rebuilds the site and commits it to `docs/`. If the file has a mistake, the action fails with an explanation and the published site stays as it was.
+builds one page per tea and publishes the site. If the file has a mistake, the action fails with an explanation and the published site stays as it was.
 
+- The menu can be filtered by loose tea or tea bags (`bolsita: true`).
 - To add a tea, copy a block in `teas.yaml`. The fields are explained in the file itself.
 - If you run out of a tea, set `activo: false`: it stays in the file, but it disappears from the menu and its page is deleted.
-- `docs/` is what GitHub Pages publishes (*Settings → Pages → Deploy from a branch → `main`, `/docs`*). Do not edit it by hand: changes go in `teas.yaml` and `templates/`.
+- The design is in `templates/`, and the icons and link preview image in `static/`. The built site is not stored in the repository.
+- GitHub Pages must be set to *Settings → Pages → Source → GitHub Actions*.
 
 To see the changes on your computer before pushing them:
 
 ```bash
-python3 build.py                          # teas.yaml -> docs/  (needs pyyaml and jinja2)
-python3 -m http.server -d docs 8000       # see it at http://localhost:8000
+python3 build.py                          # teas.yaml -> _site/  (needs pyyaml and jinja2)
+python3 -m http.server -d _site 8000      # see it at http://localhost:8000
 ```
 
 ### Alarm
@@ -56,4 +58,6 @@ come back, and next time it warns you not to lock the phone. Over https, it also
 ## NFC
 
 Write a URL record with the address that `build.py` prints for each tea (for example, with the NFC Tools app).
+For tea bags, a single tag on their box is enough: write the address of the menu, and choose the tea there.
+
 Do not lock the tag against writing: that way you can rewrite it without removing it if you change the tea.

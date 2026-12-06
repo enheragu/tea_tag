@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Genera la web estática en docs/ a partir de teas.yaml."""
+"""Genera la web estática en _site/ a partir de teas.yaml."""
 import re
 import shutil
 import sys
@@ -9,9 +9,9 @@ import yaml
 from jinja2 import Environment, FileSystemLoader, StrictUndefined
 
 ROOT = Path(__file__).resolve().parent
-OUT = ROOT / "docs"
+OUT = ROOT / "_site"
 REQUIRED = {"id", "nombre", "categoria", "temperatura"}
-DEFAULTS = {"activo": True, "ecologico": False, "descripcion": "", "ingredientes": ""}
+DEFAULTS = {"activo": True, "ecologico": False, "bolsita": False, "marca": "", "descripcion": "", "ingredientes": ""}
 OPTIONAL = DEFAULTS.keys() | {"color", "minutos", "infusiones"}
 
 
@@ -60,14 +60,19 @@ def check_tea(tea, categories, seen):
         raise ValueError(f"categoría desconocida: {tea['categoria']} (hay: {', '.join(categories)})")
     if not is_number(tea["temperatura"]):
         raise ValueError("la temperatura debe ser un número")
-    for flag in ("activo", "ecologico"):
+    for flag in ("activo", "ecologico", "bolsita"):
         if not isinstance(tea.get(flag, True), bool):
             raise ValueError(f'"{flag}" debe ser true o false')
 
     category = categories[tea["categoria"]]
     tea = {**DEFAULTS, "color": category["color"], **tea, "tiempos": steeps(tea)}
     check_color(tea["color"])
-    tea["tipo"] = category["nombre"] + (" · Ecológico" if tea["ecologico"] else "")
+    tea["tipo"] = " · ".join(filter(None, [category["nombre"], tea["marca"], tea["ecologico"] and "Ecológico"]))
+    cold = tea["temperatura"] < 30
+    tea["agua"] = f"Agua fría, {tea['temperatura']} °C" if cold else f"Agua a {tea['temperatura']} °C"
+    times = " y ".join(t["text"] for t in tea["tiempos"])
+    tea["resumen"] = f"{tea['agua']}, {times} min. {tea['ingredientes'] or tea['descripcion']}".strip()
+    tea["agua_corta"] = "Fría" if cold else f"{tea['temperatura']} °C"
     return tea
 
 
@@ -102,23 +107,21 @@ def main():
         autoescape=True, undefined=StrictUndefined, trim_blocks=True, lstrip_blocks=True,
     )
 
-    # Borra solo las páginas de té anteriores: en docs/ puede haber otros archivos (CNAME...)
-    OUT.mkdir(exist_ok=True)
-    for old in OUT.glob("*/index.html"):
-        shutil.rmtree(old.parent)
-    (OUT / ".nojekyll").touch()
-    index = env.get_template("index.html").render(sections=[s for s in sections if s["tes"]])
+    shutil.rmtree(OUT, ignore_errors=True)
+    shutil.copytree(ROOT / "static", OUT)  # iconos e imagen para compartir
+    index = env.get_template("index.html").render(sections=[s for s in sections if s["tes"]], url=url)
     (OUT / "index.html").write_text(index, encoding="utf-8")
 
     page = env.get_template("tea.html")
     for tea in teas:
         folder = OUT / tea["id"]
         folder.mkdir()
-        (folder / "index.html").write_text(page.render(tea=tea), encoding="utf-8")
+        (folder / "index.html").write_text(page.render(tea=tea, url=url), encoding="utf-8")
 
     print(f"{len(teas)} tés generados en {OUT.relative_to(ROOT)}/. Dirección para cada NFC:")
     for tea in teas:
         print(f"  {tea['nombre']:<32} {url or '<url>'}/{tea['id']}/")
+    print(f"  {'Carta completa':<32} {url or '<url>'}/")
     if inactive := [tea["nombre"] for tea in all_teas if not tea["activo"]]:
         print(f"Desactivados: {', '.join(inactive)}")
 
