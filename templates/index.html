@@ -23,20 +23,36 @@ li a { display: grid; grid-template-columns: auto 1fr auto; gap: .9rem; padding:
 .contents { color: var(--soft); font-size: .875rem; line-height: 1.4; margin-top: .2rem; }
 .brand { font-weight: 600; }
 .eco { color: var(--ready); font-weight: 600; }
-nav { display: flex; gap: .5rem; margin-top: 1.1rem; }
-nav a { flex: 1; display: grid; place-items: center; min-height: 2.75rem; border: 1.5px solid var(--line); border-radius: .9rem; font-size: .9375rem; font-weight: 600; text-decoration: none; }
-nav a[aria-current] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+header { display: flex; justify-content: space-between; align-items: flex-start; gap: .75rem; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.shown { color: var(--soft); font-size: .9375rem; margin-top: .15rem; }
+#all { padding: .6rem 0; margin: -.6rem 0 -.6rem .25rem; color: var(--ink); font-weight: 600; text-decoration: underline; text-underline-offset: .2em; }
+.filters { display: flex; gap: .4rem; margin-right: -.25rem; }
+.filters button { width: 3.5rem; font-size: .75rem; line-height: 1.2; color: var(--soft); white-space: nowrap; }
+.filters svg { display: block; width: 3rem; height: 3rem; margin: 0 auto .3rem; padding: .65rem; border-radius: 50%; overflow: visible; color: var(--ink); background: color-mix(in srgb, var(--ink) 8%, transparent); fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; transition: background-color .15s, color .15s; }
+.filters [aria-pressed="true"] { color: var(--ink); font-weight: 600; }
+.filters [aria-pressed="true"] svg { color: var(--page); background: var(--ink); }
+@media (max-width: 22rem) { h1 { font-size: 1.5rem; } .shown { font-size: .8125rem; } .filters { gap: 0; } }
+@media (hover: hover) { .filters [aria-pressed="false"]:hover svg { background: color-mix(in srgb, var(--ink) 16%, transparent); } }
 .temp { color: var(--soft); font-size: .9375rem; white-space: nowrap; }
 </style>
 </head>
 <body>
 <main>
-  <h1>Carta de tés</h1>
-  <nav aria-label="Filtrar">
-    <a href="#" aria-current="true">Todos</a>
-    <a href="#granel">A granel</a>
-    <a href="#bolsitas">Bolsitas</a>
-  </nav>
+  <header>
+    <div>
+      <h1>Carta de tés</h1>
+      <p class="shown"><span id="count" role="status"></span> <button id="all" type="button" hidden>Ver todos</button></p>
+    </div>
+    <div class="filters" role="group" aria-label="Filtrar">
+      <button type="button" data-filter="#granel" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22v-9M12 14c-3.2-3.5-3.2-8 0-12 3.2 4 3.2 8.5 0 12zM12 20c-.5-5-3.800-8-10-8 .5 5.5 4 8.5 10 8zM12 20c.5-5 3.800-8 10-8-.5 5.5-4 8.5-10 8z"/></svg>A granel
+      </button>
+      <button type="button" data-filter="#bolsitas" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12l2.5-3.5h6L13 12v9a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1zM7.5 8.5V7a5 5 0 0 1 5-5h1a5 5 0 0 1 5 5v3M15.5 10h6v6h-6zM5.5 18.5c0-3 1.5-4.5 4.5-4.5 0 3-1.5 4.5-4.5 4.5z"/></svg>Bolsitas
+      </button>
+    </div>
+  </header>
   {% for section in sections %}
   <section style="--category: {{ section.color }}">
     <h2>{{ section.nombre }}</h2>
@@ -59,21 +75,28 @@ nav a[aria-current] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(
 </main>
 <script>
 // El filtro va en la dirección (#bolsitas) para conservarlo al volver desde un té
-const links = [...document.querySelectorAll("nav a")];
+const filters = [...document.querySelectorAll("[data-filter]")];
+const items = [...document.querySelectorAll("li")];
+const count = document.getElementById("count");
+const all = document.getElementById("all");
+const labels = { "": "tés e infusiones", "#granel": "a granel", "#bolsitas": "en bolsitas" };
 function applyFilter() {
-  const current = links.find((link) => link.hash && link.hash === location.hash) ?? links[0];
-  for (const link of links) link === current ? link.setAttribute("aria-current", "true") : link.removeAttribute("aria-current");
-  for (const item of document.querySelectorAll("li")) {
-    item.hidden = current.hash !== "" && item.dataset.format !== current.hash;
-  }
+  const current = location.hash in labels ? location.hash : "";
+  for (const button of filters) button.setAttribute("aria-pressed", button.dataset.filter === current);
+  for (const item of items) item.hidden = current !== "" && item.dataset.format !== current;
   for (const section of document.querySelectorAll("section")) section.hidden = !section.querySelector("li:not([hidden])");
-  try { sessionStorage.setItem("carta", current.hash); } catch { /* modo privado */ } // para volver desde un té
+  count.textContent = `${items.filter((item) => !item.hidden).length} ${labels[current]}`;
+  all.hidden = current === "";
+  try { sessionStorage.setItem("carta", current); } catch { /* modo privado */ } // para volver desde un té
 }
-links.forEach((link) => link.addEventListener("click", (event) => {
-  event.preventDefault(); // cambia la dirección sin llenar el historial ni mover la página
-  history.replaceState(null, "", link.hash || location.pathname + location.search);
+function setFilter(filter) { // cambia la dirección sin llenar el historial ni mover la página
+  history.replaceState(null, "", filter || location.pathname + location.search);
   applyFilter();
-}));
+}
+for (const button of filters) {
+  button.addEventListener("click", () => setFilter(button.dataset.filter === location.hash ? "" : button.dataset.filter)); // otro toque lo quita
+}
+all.addEventListener("click", () => { setFilter(""); filters[0].focus({ preventScroll: true, focusVisible: false }); });
 addEventListener("hashchange", applyFilter);
 applyFilter();
 </script>
