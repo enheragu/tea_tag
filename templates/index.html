@@ -17,6 +17,7 @@ h2 { position: relative; z-index: 1; }
 ul { margin-top: -1px; } /* la primera línea queda tapada por la del título, también al filtrar */
 li { border-top: 1px solid var(--line); }
 li a { display: grid; grid-template-columns: auto 1fr auto; gap: .9rem; padding: .9rem 0; text-decoration: none; }
+@media (prefers-color-scheme: dark) { h2 { border-color: color-mix(in srgb, var(--category) 65%, white); } } /* el té negro no se vería */
 .dot { width: 2.5rem; height: 2.5rem; border-radius: 50%; border: 4px solid var(--cup); box-shadow: 0 0 0 1px var(--line); }
 .name { font-weight: 600; line-height: 1.3; text-wrap: balance; }
 .contents { color: var(--soft); font-size: .875rem; line-height: 1.4; margin-top: .2rem; }

@@ -21,15 +21,15 @@
 
 url: https://enheragu.github.io/tea_tag   # dirección pública (build.py muestra qué grabar en cada NFC)
 
-# Secciones de la carta, en este orden. El color es el aproximado de la infusión ya hecha,
-# salvo en las infusiones sin té: ahí es un tono común para que se reconozca la sección.
+# Secciones de la carta, en este orden. El color identifica el tipo de té (no es el real de la infusión):
+# sale en la carta, y en el temporizador la taza se tiñe hasta llegar a él.
 categorias:
-  negro:   {nombre: Té negro,  color: "#8a3b14"}
-  azul:    {nombre: Té azul (oolong), color: "#d9962b"}
+  negro:   {nombre: Té negro,  color: "#2f2623"}
+  azul:    {nombre: Té azul (oolong), color: "#3f74a8"}
   verde:   {nombre: Té verde,  color: "#9aa836"}
   blanco:  {nombre: Té blanco, color: "#e3cb7c"}
   rojo:    {nombre: Té rojo (pu-erh), color: "#7d1f24"}
-  rooibos: {nombre: Rooibos,   color: "#c23a1c"}
+  rooibos: {nombre: Rooibos,   color: "#d8641f"}
   infusion: {nombre: Infusiones, color: "#bd6b6f"}
 
 tes:
@@ -44,7 +44,7 @@ tes:
     nombre: Melocotón y albaricoque
     categoria: negro
     ecologico: true
-    color: "#a85a24"
+    color: "#54392c"
     temperatura: 95
     minutos: [3, 5]
     ingredientes: Té negro Assam y del sur de la India, caléndula, melocotón, albaricoque y aroma natural.
@@ -61,7 +61,7 @@ tes:
     nombre: Rooibos verde frutos del bosque
     categoria: rooibos
     ecologico: true
-    color: "#dc7040"
+    color: "#e28248"
     temperatura: 95
     minutos: [5, 7]
     ingredientes: Rooibos verde, grosella roja, frambuesa, arándanos, bayas de saúco, fresa, mora y aroma natural.
@@ -96,7 +96,7 @@ tes:
   - id: negro-chai
     nombre: Chai
     categoria: negro
-    color: "#6b2c12"
+    color: "#221c1c"
     temperatura: 95
     minutos: [4, 5]
     ingredientes: Té negro con pimienta, canela, jengibre y clavo.
@@ -128,7 +128,7 @@ tes:
     nombre: Rooibos verde arándanos y menta
     categoria: rooibos
     ecologico: true
-    color: "#d98a52"
+    color: "#e39b5c"
     temperatura: 95
     minutos: [5, 7]
     ingredientes: Rooibos verde, piel de naranja, menta, espirulina y arándanos.
@@ -147,7 +147,7 @@ tes:
     nombre: Rooibos con vainilla
     marca: Pompadour
     categoria: rooibos
-    color: "#cf5628"
+    color: "#c9531a"
     temperatura: 100
     minutos: [5, 8]
     descripcion: De 2 a 3 cucharaditas por taza.
@@ -185,7 +185,7 @@ tes:
     nombre: Té negro con rosa
     marca: EmB Food
     categoria: negro
-    color: "#93402c"
+    color: "#4c2c33"
     temperatura: 100
     minutos: 2
     descripcion: 2 cucharadas, con la taza tapada.
@@ -195,7 +195,7 @@ tes:
     nombre: Oolong con melocotón
     marca: EmB Food
     categoria: azul
-    color: "#dfa24a"
+    color: "#7196bd"
     temperatura: 100
     minutos: 2
     descripcion: 2 cucharadas, con la taza tapada.
@@ -218,7 +218,7 @@ tes:
     marca: Pompadour
     categoria: negro
     bolsita: true
-    color: "#7a3a1c"
+    color: "#3d2b33"
     temperatura: 100
     minutos: [3, 5]
     ingredientes: Té, canela, achicoria, jengibre, cardamomo, vainilla, hojas de zarzamora, clavo, anís estrellado y pimienta negra.
@@ -228,7 +228,7 @@ tes:
     marca: Pompadour
     categoria: negro
     bolsita: true
-    color: "#b5652a"
+    color: "#5c4a30"
     temperatura: 15
     minutos: 5
     descripcion: En jarra, 5 bolsitas por litro.
