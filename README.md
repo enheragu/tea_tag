@@ -1,52 +1,54 @@
-# Etiquetas NFC para botes de té
+# NFC labels for tea jars
 
-Portaetiquetas redondo, impreso en 3D, para la tapa de un bote de té. Debajo lleva un NFC: al acercar
-el móvil se abre la página de ese té, con su temperatura, lo que lleva y un temporizador de infusión.
+A round, 3D printed label holder for the lid of a tea jar, with an NFC tag underneath. Hold your phone close
+to it and the page for that tea opens, with its water temperature, what is in it and a brewing timer.
 
-**[Ver la carta de tés](https://enheragu.github.io/tea_tag/)**
+**[See the tea menu](https://enheragu.github.io/tea_tag/)** (the website is in Spanish)
 
-![Carta y temporizador: antes de empezar, hasta el mínimo, en su punto y alarma](media/web.png)
+![Tea menu and timer: before starting, until the minimum time, ready, and alarm](media/web.png)
 
-## Pieza
+## Printed part
 
-| Despiece | Montada | Por debajo |
+| Exploded view | Assembled | From below |
 |:----:|:----:|:----:|
-| <img src="media/model_exploded.png" width="260" alt="Aro, etiqueta, base y NFC por separado"/> | <img src="media/model_assembly.png" width="260" alt="Pieza montada con su etiqueta"/> | <img src="media/model_bottom.png" width="260" alt="Hueco del NFC en la base"/> |
+| <img src="media/model_exploded.png" width="260" alt="Ring, label, base and NFC tag, separated"/> | <img src="media/model_assembly.png" width="260" alt="Assembled part with its label"/> | <img src="media/model_bottom.png" width="260" alt="NFC pocket in the base"/> |
 
-Los STL de `model/stl/` están en posición de impresión y no necesitan soportes:
+The STL files in `model/stl/` are already in print position and need no supports:
 
-| Pieza | Qué es |
+| Part | What it is |
 |---|---|
-| `tea_tag_base.stl` | Va pegada a la tapa, con el hueco del NFC hacia abajo |
-| `tea_tag_ring.stl` | Aro a presión que sujeta la etiqueta. Se saca con la uña por la muesca |
-| `tea_tag_cutting_template.stl` | Plantilla: se ve lo que quedará a la vista y se marca el borde para recortar |
+| `tea_tag_base.stl` | Glued to the lid, with the NFC pocket facing down |
+| `tea_tag_ring.stl` | Snap-on ring that holds the label. Lift it with a fingernail at the notch |
+| `tea_tag_cutting_template.stl` | Template for cutting the label: it frames what will be visible, and you draw around its edge |
 
-Medidas: 54 mm de diámetro, 3 mm de alto, etiqueta de 50 mm (47 visibles), NFC de 25 × 0,8 mm.
+Dimensions: 54 mm in diameter, 3 mm high, 50 mm label (47 mm visible), 25 × 0.8 mm NFC tag.
 
-Para cambiarlas, edita `model/tea_tag.scad` y ejecuta `model/export.sh`, que regenera los STL y las imágenes de la pieza.
-Si el aro queda flojo, sube `snap_interference` de 0,05 en 0,05; si cuesta ponerlo, bájalo.
+To change them, edit `model/tea_tag.scad` and run `model/export.sh`, which regenerates the STL files and the images of the part.
+If the ring is loose, increase `snap_interference` in steps of 0.05; if it is hard to fit, decrease it.
 
-## Web
+A regular NFC tag does not usually work on a metal lid. Use an "on-metal" tag there, and adjust `nfc_thickness` to it.
+
+## Website
 
 ```bash
-python3 build.py                          # teas.yaml -> docs/  (necesita pyyaml y jinja2)
-python3 -m http.server -d docs 8000       # verla en http://localhost:8000
+python3 build.py                          # teas.yaml -> docs/  (needs pyyaml and jinja2)
+python3 -m http.server -d docs 8000       # see it at http://localhost:8000
 ```
 
-- Para añadir un té, copia un bloque en `teas.yaml` y vuelve a generar. Los campos están explicados en el propio archivo.
-- Si dejas de tener un té, ponle `activo: false`: se queda en el archivo, pero desaparece de la carta y se borra su página.
-- `docs/` es lo que publica GitHub Pages (*Settings → Pages → Deploy from a branch → `main`, `/docs`*). No lo edites a mano: los cambios van en `teas.yaml` y `templates/`.
+- To add a tea, copy a block in `teas.yaml` and build again. The fields are explained in the file itself.
+- If you run out of a tea, set `activo: false`: it stays in the file, but it disappears from the menu and its page is deleted.
+- `docs/` is what GitHub Pages publishes (*Settings → Pages → Deploy from a branch → `main`, `/docs`*). Do not edit it by hand: changes go in `teas.yaml` and `templates/`.
 
-### Alarma
+### Alarm
 
-Con un rango de tiempo, suena un aviso suave al llegar al mínimo y la alarma al llegar al máximo.
-En Android además vibra, si la página está a la vista. En iPhone las webs no pueden vibrar.
+When a tea has a time range, a soft chime sounds at the minimum time and the alarm at the maximum.
+On Android the phone also vibrates, as long as the page is visible. Websites cannot make an iPhone vibrate.
 
-Para probarla sin esperar, añade `?segundos=20` a la dirección de un té. En ese modo aparece un registro
-que dice si el navegador cortó el audio con la pantalla bloqueada. Algunos de Android lo hacen: la página lo detecta
-al volver y la siguiente vez avisa de que no bloquees el móvil. Publicada con https, además mantiene la pantalla encendida.
+To test it without waiting, add `?segundos=20` to the address of a tea. This also shows a log that says whether
+the browser cut the audio while the screen was locked. Some Android browsers may do so: the page detects it when you
+come back, and next time it warns you not to lock the phone. Over https, it also keeps the screen on while brewing.
 
 ## NFC
 
-Graba un registro de tipo URL con la dirección que muestra `build.py` (por ejemplo, con la app NFC Tools).
-No bloquees la etiqueta contra escritura: así puedes regrabarla sin despegarla si cambias de té.
+Write a URL record with the address that `build.py` prints for each tea (for example, with the NFC Tools app).
+Do not lock the tag against writing: that way you can rewrite it without removing it if you change the tea.
