@@ -1,5 +1,6 @@
 # Cada té activo de esta lista genera una página: <url>/<id>/
-# Después de editar:  python3 build.py
+# Al guardar un cambio en GitHub, la web se regenera sola en un par de minutos.
+# Para verlo antes en el ordenador:  python3 build.py
 #
 #   id            parte final de la dirección. Va grabada en el NFC: no la cambies después
 #   nombre        como quieras que salga en la carta

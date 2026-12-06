@@ -30,14 +30,19 @@ A regular NFC tag does not usually work on a metal lid. Use an "on-metal" tag th
 
 ## Website
 
+The teas are listed in [`teas.yaml`](teas.yaml). When it changes on `main`, also if you edit it on GitHub, a GitHub Action
+rebuilds the site and commits it to `docs/`. If the file has a mistake, the action fails with an explanation and the published site stays as it was.
+
+- To add a tea, copy a block in `teas.yaml`. The fields are explained in the file itself.
+- If you run out of a tea, set `activo: false`: it stays in the file, but it disappears from the menu and its page is deleted.
+- `docs/` is what GitHub Pages publishes (*Settings → Pages → Deploy from a branch → `main`, `/docs`*). Do not edit it by hand: changes go in `teas.yaml` and `templates/`.
+
+To see the changes on your computer before pushing them:
+
 ```bash
 python3 build.py                          # teas.yaml -> docs/  (needs pyyaml and jinja2)
 python3 -m http.server -d docs 8000       # see it at http://localhost:8000
 ```
-
-- To add a tea, copy a block in `teas.yaml` and build again. The fields are explained in the file itself.
-- If you run out of a tea, set `activo: false`: it stays in the file, but it disappears from the menu and its page is deleted.
-- `docs/` is what GitHub Pages publishes (*Settings → Pages → Deploy from a branch → `main`, `/docs`*). Do not edit it by hand: changes go in `teas.yaml` and `templates/`.
 
 ### Alarm
 

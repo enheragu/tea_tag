@@ -1,0 +1,43 @@
+name: Build site
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'teas.yaml'
+      - 'build.py'
+      - 'templates/**'
+
+permissions:
+  contents: write
+
+# If there are several edits in a row, only the last one matters
+concurrency:
+  group: build-site
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v5
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+
+      - name: Install dependencies
+        run: pip install pyyaml jinja2
+
+      - name: Build docs/ from teas.yaml
+        run: python build.py
+
+      - name: Commit updated site
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add docs
+          git diff --cached --quiet || git commit -m "Auto-update site from teas.yaml"
+          git push
